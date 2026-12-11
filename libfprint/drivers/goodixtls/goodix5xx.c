@@ -1136,13 +1136,14 @@ goodix_sigfm_compare (FpDevice   *dev,
 
         fp_dbg ("sigfm score %d/%d", score, GOODIX_SIGFM_THRESHOLD);
         if (score >= GOODIX_SIGFM_THRESHOLD)
-          {
-            result = FPI_MATCH_SUCCESS;
-            enrolled_score = score;
-            g_variant_unref (entry);
-            break;
-          }
+          result = FPI_MATCH_SUCCESS;
+        enrolled_score = MAX (enrolled_score, score);
         g_variant_unref (entry);
+
+        /* A pass decides the match, but not whether the probe is worth
+         * learning: a later sample may still clear that higher bar. */
+        if (enrolled_score >= GOODIX_LEARN_MIN_SCORE)
+          break;
       }
   }
 
